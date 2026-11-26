@@ -2,7 +2,11 @@
   "name": "gamevault-loja",
   "version": "1.0.0",
   "description": "Loja de jogos com banco de dados poliglota (Supabase + MongoDB + Redis)",
-  "scripts": { "start": "node server.js", "seed": "node seed.js" },
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "indexar": "node indexar.js"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
     "dotenv": "^16.4.5",

@@ -31,6 +31,11 @@ const apenasAdmin = async (req, res, next) => {
 
 app.get('/api/config', (req, res) => res.json({ whatsapp: process.env.WHATSAPP_NUMBER }));
 
+// Banco vetorial + RAG (cliente Supabase sem sessão, só com a chave pública)
+const dbVetorial = createSupabase(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const rag = require('./rag')(app, { supabase: dbVetorial, redis, getProdutos: () => produtos, apenasAdmin });
+const logRag = (e) => console.error('RAG:', e.message);
+
 // ---------- Supabase: login do administrador ----------
 app.post('/api/admin/login', async (req, res) => {
   const { data, error } = await supabase.auth.signInWithPassword({ email: req.body.email, password: req.body.password });
@@ -97,17 +102,20 @@ app.post('/api/products', apenasAdmin, async (req, res) => {
   const d = limpar(req.body);
   if (!valido(d)) return res.status(400).json({ erro: 'Informe nome, plataforma e preço válido' });
   d.criadoEm = new Date();
-  res.status(201).json({ ...d, _id: (await produtos.insertOne(d)).insertedId });
+  const novo = { ...d, _id: (await produtos.insertOne(d)).insertedId };
+  rag.indexarJogo(novo).catch(logRag);
+  res.status(201).json(novo);
 });
 app.put('/api/products/:id', apenasAdmin, async (req, res) => {
   const d = limpar(req.body), id = oid(req.params.id);
   if (!id || !valido(d)) return res.status(400).json({ erro: 'Dados inválidos' });
   await produtos.updateOne({ _id: id }, { $set: d });
+  rag.indexarJogo({ ...d, _id: id }).catch(logRag);
   res.json({ ok: true });
 });
 app.delete('/api/products/:id', apenasAdmin, async (req, res) => {
   const id = oid(req.params.id);
-  if (id) await produtos.deleteOne({ _id: id });
+  if (id) { await produtos.deleteOne({ _id: id }); rag.removerJogo(String(id)).catch(logRag); }
   res.json({ ok: true });
 });
 

@@ -10,6 +10,7 @@ Projeto da **3ª Avaliação de Banco de Dados**: e-commerce de jogos com **banc
 |---|---|---|
 | **Supabase (PostgreSQL)** | Autenticação e login do administrador (Supabase Auth; o JWT é validado no servidor em toda rota restrita) | Autenticação pronta, segura e gerenciada |
 | **MongoDB (Atlas)** | Produtos, clientes e pedidos (banco `loja_games`) | Documentos flexíveis: cada jogo pode ter campos diferentes e o pedido guarda um "retrato" dos itens comprados |
+| **Supabase pgvector** | Banco vetorial do assistente de IA: embeddings dos jogos, FAQ e documentos, com busca por similaridade (RAG) | Mesmo Supabase do projeto, com busca semântica nativa no PostgreSQL |
 | **Redis (Upstash)** | Histórico de jogos vistos recentemente por cliente (`recentes:<id>`, lista com os últimos 6 itens, expira em 7 dias) | Acesso em memória, ideal para dados temporários e de leitura rápida |
 
 **Coleções do MongoDB**
@@ -72,6 +73,8 @@ Copie `.env.example` para `.env` e preencha:
 | `REDIS_URL` | URL do Redis |
 | `WHATSAPP_NUMBER` | Número que recebe os pedidos (DDI + DDD + número, só dígitos) |
 | `SESSION_SECRET` | Texto longo e aleatório para assinar a sessão do cliente |
+| `GEMINI_API_KEY` | Chave do Google AI Studio (embeddings e geração de respostas do assistente) |
+| `GEMINI_MODEL` | (opcional) modelo de geração; padrão `gemini-2.5-flash-lite` |
 
 O arquivo `.env` **não é versionado**; nenhuma senha fica no repositório.
 
@@ -96,5 +99,43 @@ npm start       # http://localhost:3000
 - O preço e o total do pedido são calculados no servidor, nunca confiados ao navegador.
 - Segredos ficam em variáveis de ambiente (`.env` fora do Git).
 
-## 9. Capturas de tela
+## 9. Busca vetorial e RAG — Assistente de compras
+Evolução do projeto para o trabalho de **Banco de Dados Vetorial e RAG**: um assistente virtual que responde dúvidas dos clientes usando **somente** os dados da própria loja (jogos, FAQ e documentos cadastrados), recuperados por similaridade semântica.
+
+### 9.1 Fluxo
+```
+Indexação:  jogo / FAQ / documento → texto → embedding (Gemini, 768 dim) → Supabase pgvector
+Consulta:   pergunta → embedding (cache no Redis) → busca por similaridade de cosseno (HNSW)
+            → top 4 trechos → prompt com o contexto recuperado → Gemini → resposta + fontes
+```
+
+### 9.2 Tecnologias
+| Etapa | Tecnologia |
+|---|---|
+| Banco vetorial | Supabase (PostgreSQL + **pgvector**, índice HNSW, função SQL `buscar_conhecimento`) |
+| Embeddings | Gemini `gemini-embedding-001` (768 dimensões) |
+| Geração (RAG) | Gemini (`gemini-2.5-flash-lite` por padrão) com prompt restrito ao contexto recuperado |
+| Cache | Redis guarda embeddings de perguntas repetidas |
+| Interface | Chat flutuante na loja (mostra os trechos recuperados e a similaridade) e menu "Assistente IA" no painel admin |
+
+### 9.3 Configuração
+1. No Supabase, abra **SQL Editor** e execute o arquivo `supabase/schema.sql` (cria a tabela vetorial, o índice e a função de busca).
+2. Gere uma chave em aistudio.google.com/apikey e coloque em `GEMINI_API_KEY` no `.env`.
+3. Indexe os dados: `npm run indexar` (ou use o botão **Reindexar tudo** no painel admin).
+
+### 9.4 Como usar
+- **Cliente:** botão **🤖 Assistente** na loja. Cada resposta traz os trechos recuperados do banco vetorial e botões para abrir os jogos citados.
+- **Admin → Assistente IA:** adicionar documentos (o texto é dividido em trechos e vetorizado), testar a busca vetorial pura com a porcentagem de similaridade, reindexar e excluir itens.
+- **Sincronização automática:** cadastrar, editar ou excluir um jogo atualiza o vetor correspondente.
+- O conteúdo do FAQ está em `conhecimento.js`; edite conforme a política real da loja e rode `npm run indexar`.
+
+### 9.5 Roteiro de demonstração do RAG
+1. Mostrar a tabela `base_conhecimento` no Supabase (coluna `embedding`) e o arquivo `schema.sql`.
+2. No painel admin → Assistente IA, executar **Reindexar tudo** e mostrar a contagem de itens.
+3. Testar a **busca vetorial**: uma frase sem as palavras exatas do jogo (ex.: "jogo de carros e estrada") e mostrar a similaridade.
+4. Cadastrar um jogo novo e perguntar sobre ele ao assistente (indexação automática).
+5. Na loja, fazer perguntas ao assistente, abrir os trechos recuperados e mostrar que a resposta usa esse contexto.
+6. Perguntar algo que não está na base e mostrar que o assistente admite não ter a informação.
+
+## 10. Capturas de tela
 _(adicione aqui prints do login, do painel admin, da loja, do carrinho e dos bancos, cobrindo senhas, URLs e chaves)_

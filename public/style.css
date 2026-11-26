@@ -27,3 +27,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-s
 .side h2{margin:0 0 10px}.side button{text-align:left;background:transparent;color:#ccd}.side button.on{background:#6c5ce7;color:#fff}.side button.sec{margin-top:auto;background:#2d2d4a}
 .side a{color:#a29bfe;padding:10px 16px;text-decoration:none}.content{flex:1;padding:24px;max-width:1050px;min-width:0}.content h2{margin-top:0}.chart canvas{max-height:300px}
 @media(max-width:760px){.app{flex-direction:column}.side{width:100%;height:auto;flex-direction:row;flex-wrap:wrap;position:static}.side button.sec{margin-top:0}}
+#chatBtn{position:fixed;right:20px;bottom:20px;z-index:6;border-radius:99px;padding:14px 20px;box-shadow:0 4px 18px #000a}#chatBtn[hidden],#chatPanel[hidden]{display:none}
+#chatPanel{position:fixed;right:20px;bottom:20px;z-index:9;width:370px;max-width:calc(100vw - 24px);height:540px;max-height:80vh;background:#16162a;border:1px solid #3a3a66;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px #000b}
+.chead{padding:12px 14px;background:#2d1b69;font-weight:700;display:flex;justify-content:space-between}.chead span{cursor:pointer}#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:9px 12px;border-radius:12px;font-size:.88rem;line-height:1.4}.m.u{align-self:flex-end;background:#6c5ce7}.m.b{align-self:flex-start;background:#1e1e36}
+.m details{margin-top:8px;font-size:.78rem;color:#aab}.src{padding:6px 0;border-top:1px solid #2d2d4a}.src button{padding:2px 8px;font-size:.72rem;margin-left:6px}
+.cin{display:flex;gap:6px;padding:10px;border-top:1px solid #2d2d4a}.cin button{padding:10px 14px}.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sug button{background:#2d2d4a;font-size:.75rem;padding:6px 10px}

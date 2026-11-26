@@ -2,7 +2,7 @@
 <title>GameVault | Painel Admin</title><link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script></head><body>
 <div class="app"><aside class="side"><h2>🔐 Admin</h2>
-<button data-v="dash" class="on">📊 Dashboard</button><button data-v="form">➕ Cadastrar jogo</button><button data-v="prod">🎮 Produtos</button><button data-v="ped">🧾 Pedidos</button>
+<button data-v="dash" class="on">📊 Dashboard</button><button data-v="form">➕ Cadastrar jogo</button><button data-v="prod">🎮 Produtos</button><button data-v="ped">🧾 Pedidos</button><button data-v="ia">🤖 Assistente IA</button>
 <a href="/loja.html">🛒 Ver loja</a><button class="sec" id="out">Sair</button></aside>
 <div class="content">
 <section class="view" id="v-dash"><h2>Dashboard</h2><div class="stats" id="stats"></div>
@@ -18,4 +18,10 @@
 <div class="full"><button id="save">Cadastrar produto</button> <button class="sec" id="cancel" hidden>Cancelar edição</button><p class="err" id="msg"></p></div></div></section>
 <section class="view" id="v-prod" hidden><h2>Produtos</h2><div id="list"></div></section>
 <section class="view" id="v-ped" hidden><h2>Pedidos</h2><div class="chart"><table id="orders"></table></div></section>
+<section class="view" id="v-ia" hidden><h2>Assistente IA (busca vetorial + RAG)</h2><div class="stats" id="iaStats"></div>
+<div class="chart"><h3>Base de conhecimento</h3><p style="margin:6px 0;color:#aab;font-size:.9rem">Jogos são indexados automaticamente ao cadastrar, editar ou excluir. Aqui você adiciona documentos (FAQ, políticas, guias) que viram embeddings no banco vetorial.</p>
+<label>Título</label><input id="dt"><label>Texto</label><textarea id="dc" rows="4"></textarea>
+<div style="margin-top:10px"><button id="dadd">Indexar documento</button> <button class="sec" id="dre">Reindexar tudo</button></div><p class="err" id="dmsg"></p></div>
+<div class="chart" style="margin-top:16px"><h3>Testar busca vetorial</h3><input id="bq" placeholder="Ex.: jogo de corrida com carros"><button id="bgo" style="margin-top:8px">Buscar por similaridade</button><div id="bres"></div></div>
+<h3 style="margin:16px 0 4px">Itens indexados</h3><div id="iaList"></div></section>
 </div></div><script src="admin.js"></script></body></html>

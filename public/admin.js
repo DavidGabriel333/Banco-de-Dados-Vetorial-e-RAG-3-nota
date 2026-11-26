@@ -12,7 +12,7 @@ async function adm(url, opt = {}) {
 $('#out').onclick = () => { sessionStorage.clear(); location = '/'; };
 function show(v) { document.querySelectorAll('.view').forEach((x) => (x.hidden = x.id !== 'v-' + v));
   document.querySelectorAll('.side [data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); scrollTo(0, 0); }
-document.querySelector('.side').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; if (v === 'form') reset(); show(v); };
+document.querySelector('.side').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; if (v === 'form') reset(); if (v === 'ia') ia(); show(v); };
 
 $('#arq').onchange = (e) => {
   const f = e.target.files[0]; if (!f) return;
@@ -67,3 +67,23 @@ async function orders() {
 $('#orders').onchange = async (e) => { if (!e.target.dataset.o) return;
   await adm('/api/admin/orders/' + e.target.dataset.o, { method: 'PATCH', body: JSON.stringify({ status: e.target.value }) }); stats(); orders(); list(); };
 list(); stats(); orders();
+
+async function ia() {
+  const r = await adm('/api/admin/rag'), d = await r.json();
+  if (!r.ok) { $('#iaStats').innerHTML = `<p class="err">${esc(d.erro)}</p>`; return; }
+  $('#iaStats').innerHTML = [['Jogos indexados', d.contagem.jogo || 0], ['Itens de FAQ', d.contagem.faq || 0], ['Documentos', d.contagem.doc || 0]].map(([a, b]) => `<div class="stat">${a}<b>${b}</b></div>`).join('');
+  $('#iaList').innerHTML = d.itens.map((i) => `<div class="row"><span><small>[${i.tipo}]</small> ${esc(i.titulo || '')}<br><small>${esc(i.conteudo)}</small></span><button class="red" data-x="${i.id}">Excluir</button></div>`).join('');
+}
+async function iaPost(url, body, ok) {
+  $('#dmsg').style.color = '#aab'; $('#dmsg').textContent = 'Gerando embeddings...';
+  const r = await adm(url, { method: 'POST', body: JSON.stringify(body) }), d = await r.json();
+  $('#dmsg').style.color = r.ok ? '#55efc4' : '#ff7675'; $('#dmsg').textContent = r.ok ? ok(d) : d.erro;
+  if (r.ok) ia(); return r.ok;
+}
+$('#dadd').onclick = async () => { if (await iaPost('/api/admin/rag/doc', { titulo: $('#dt').value, conteudo: $('#dc').value }, (d) => `✔ ${d.trechos} trecho(s) indexado(s).`)) { $('#dt').value = ''; $('#dc').value = ''; } };
+$('#dre').onclick = () => iaPost('/api/admin/rag/reindexar', {}, (d) => `✔ Reindexado: ${d.jogos} jogos e ${d.faq} itens de FAQ.`);
+$('#iaList').onclick = async (e) => { if (!e.target.dataset.x) return; await adm('/api/admin/rag/' + e.target.dataset.x, { method: 'DELETE' }); ia(); };
+$('#bgo').onclick = async () => {
+  const r = await fetch('/api/busca-semantica?q=' + encodeURIComponent($('#bq').value)), d = await r.json();
+  $('#bres').innerHTML = r.ok ? d.map((f) => `<div class="row"><span>${esc(f.titulo || '')} <small>[${f.tipo}]</small></span><b>${(f.similaridade * 100).toFixed(1)}%</b></div>`).join('') : `<p class="err">${esc(d.erro)}</p>`;
+};
