@@ -2,7 +2,7 @@
 
 Projeto da **3ª Avaliação de Banco de Dados**: e-commerce de jogos com **banco de dados poliglota**, em que cada tecnologia atende ao caso de uso em que é mais adequada.
 
-**Autor:** _(seu nome)_ · **Disciplina:** Banco de Dados · **Entrega:** 26/11/2026
+Link da apresentação: https://drive.google.com/file/d/1VjKLTftJd7Gg4saBUpTVGxyS5iT31_-x/view?usp=sharing 
 
 ## 1. Arquitetura de dados
 
@@ -137,5 +137,4 @@ Consulta:   pergunta → embedding (cache no Redis) → busca por similaridade d
 5. Na loja, fazer perguntas ao assistente, abrir os trechos recuperados e mostrar que a resposta usa esse contexto.
 6. Perguntar algo que não está na base e mostrar que o assistente admite não ter a informação.
 
-## 10. Capturas de tela
-_(adicione aqui prints do login, do painel admin, da loja, do carrinho e dos bancos, cobrindo senhas, URLs e chaves)_
+
